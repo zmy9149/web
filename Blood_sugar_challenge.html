@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>控糖小卫士 - 糖尿病知识巩固游戏</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* 避免拖动文字影响体验 */
+        }
+
+        body {
+            background: linear-gradient(145deg, #e0f2e9 0%, #c8e6df 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', system-ui, -apple-system, 'Noto Sans CJK SC', sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* 游戏主卡片 */
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 56px;
+            box-shadow: 0 25px 45px rgba(0, 32, 25, 0.2), 0 0 0 1px rgba(255, 255, 200, 0.5);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* 头部口诀区 */
+        .slogan-header {
+            background: #2c5e4c;
+            padding: 20px 24px 16px;
+            text-align: center;
+            color: #fef9e0;
+            border-bottom: 5px solid #ffcd7e;
+        }
+
+        .rhyme {
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            background: #1f3f35;
+            display: inline-block;
+            padding: 8px 24px;
+            border-radius: 60px;
+            backdrop-filter: blur(2px);
+            box-shadow: inset 0 -1px 0 #5f8b78, 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .rhyme p {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .rhyme .main-line {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        /* 游戏主面板布局 */
+        .game-play-area {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 28px 24px 24px;
+            gap: 28px;
+        }
+
+        /* 卡片配对区 (左右两列风格) */
+        .cards-panel {
+            flex: 2;
+            min-width: 260px;
+        }
+
+        .columns {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .column {
+            flex: 1;
+            min-width: 220px;
+            background: #faf7f0;
+            border-radius: 32px;
+            padding: 12px 12px 20px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+        }
+
+        .column h3 {
+            text-align: center;
+            margin: 6px 0 16px 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c5e4c;
+            border-left: 4px solid #ffb347;
+            padding-left: 12px;
+        }
+
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 60px;
+            padding: 12px 16px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 2px solid #e2ddd0;
+            color: #2a3e35;
+        }
+
+        .card.left-card {
+            background: #fff3e0;
+            border-left: 8px solid #ffa559;
+        }
+
+        .card.right-card {
+            background: #e2f0ea;
+            border-right: 8px solid #479f7a;
+        }
+
+        .card.selected {
+            background: #ffe2b5;
+            border-color: #f39c12;
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(243,156,18,0.3);
+        }
+
+        .card.matched {
+            background: #b9dfc7;
+            border-color: #2c7a4d;
+            color: #1e4a32;
+            text-decoration: line-through;
+            opacity: 0.7;
+            cursor: default;
+            filter: grayscale(0.1);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .card.matched::after {
+            content: " ✓";
+            font-weight: bold;
+            color: #1f6e43;
+        }
+
+        .card:active:not(.matched) {
+            transform: scale(0.97);
+        }
+
+        /* 右侧得分及五驾马车区域 */
+        .info-panel {
+            flex: 1;
+            min-width: 240px;
+            background: #f2f6f0;
+            border-radius: 40px;
+            padding: 20px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .score-box {
+            background: #fff3dc;
+            border-radius: 32px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: inset 0 0 0 1px #ffe1aa, 0 6px 12px rgba(0,0,0,0.05);
+        }
+
+        .score-value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #d45a2b;
+            line-height: 1;
+        }
+
+        .message-area {
+            background: #e9f0e6;
+            border-radius: 28px;
+            padding: 14px;
+            font-size: 0.9rem;
+            text-align: center;
+            color: #2b5e49;
+            font-weight: 500;
+        }
+
+        .five-horse {
+            background: #fffef7;
+            border-radius: 32px;
+            padding: 12px 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .five-horse h4 {
+            margin: 0 0 12px 0;
+            color: #b45f2b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.2rem;
+        }
+
+        .horse-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .horse-item {
+            background: #ffeed5;
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #9b4b1c;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .reset-btn {
+            background: #ffaa55;
+            border: none;
+            padding: 12px 18px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: #2d3e36;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 3px 0 #c46d2b;
+            margin-top: 8px;
+        }
+
+        .reset-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #c46d2b;
+        }
+
+        .footer-note {
+            background: #e7dcc8;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.7rem;
+            color: #5f4c2b;
+        }
+
+        @media (max-width: 780px) {
+            .game-play-area {
+                flex-direction: column;
+            }
+            .card {
+                font-size: 0.85rem;
+                padding: 8px 12px;
+            }
+            .rhyme .main-line {
+                font-size: 1rem;
+            }
+        }
+
+        button {
+            background: none;
+            border: none;
+        }
+        .win-glow {
+            animation: winPulse 0.6s ease;
+        }
+        @keyframes winPulse {
+            0% { background-color: #fff3bf; }
+            100% { background-color: #fffef7; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="slogan-header">
+        <div class="rhyme">
+            <div class="main-line">🩸 血糖稳态靠胰岛 · 胰岛素失灵糖超标 🧠</div>
+            <p>✨ 一型缺素要打针 · 二型抵抗靠调养 ✨</p>
+            <p>🚀 五驾马车齐发力 · 科学控糖身体好 🚀</p>
+        </div>
+    </div>
+
+    <div class="game-play-area">
+        <!-- 配对区：左侧症状/特征卡片，右侧类型/对应措施卡片 -->
+        <div class="cards-panel">
+            <div class="columns">
+                <!-- 左列：描述/特征卡片 (属于问题) -->
+                <div class="column">
+                    <h3>📋 临床表现/特点</h3>
+                    <div id="leftCardsContainer" class="card-list"></div>
+                </div>
+                <!-- 右列：诊断/治疗匹配项 -->
+                <div class="column">
+                    <h3>🎯 诊断 & 管理核心</h3>
+                    <div id="rightCardsContainer" class="card-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧信息及五驾马车 -->
+        <div class="info-panel">
+            <div class="score-box">
+                <div style="font-size: 0.9rem; font-weight: bold;">🏆 配对成功</div>
+                <div class="score-value" id="scoreDisplay">0</div>
+                <div id="matchTotalDisplay"> / 6 对</div>
+            </div>
+            <div class="message-area" id="gameMessage">
+                💡 点击左边卡片，再点击右边卡片配对。<br>巩固口诀知识！
+            </div>
+            <div class="five-horse">
+                <h4>🐎 五驾马车 · 齐发力</h4>
+                <div class="horse-list">
+                    <span class="horse-item">🍚 饮食</span>
+                    <span class="horse-item">🏃 运动</span>
+                    <span class="horse-item">💊 药物</span>
+                    <span class="horse-item">📊 监测</span>
+                    <span class="horse-item">📖 教育</span>
+                </div>
+                <div style="margin-top: 12px; font-size: 12px; color: #6b4e2e; text-align: center;">
+                    “科学控糖，五驾马车缺一不可”
+                </div>
+            </div>
+            <button class="reset-btn" id="resetGameBtn">🔄 重新配对新局</button>
+        </div>
+    </div>
+    <div class="footer-note">
+        🧪 根据口诀设计：一型缺胰岛素 → 依赖注射；二型胰岛素抵抗 → 生活方式调养；胰岛功能核心 + 五驾马车
+    </div>
+</div>
+
+<script>
+    // ---------- 配对题库（紧密贴合口诀核心知识点）----------
+    // 左侧卡片（描述/特征）
+    const leftItems = [
+        { id: 0, text: "🔬 胰岛β细胞被破坏，胰岛素绝对缺乏", matchId: "type1_treatment", type: "type1" },
+        { id: 1, text: "⚖️ 胰岛素抵抗为主，伴有相对不足", matchId: "type2_treatment", type: "type2" },
+        { id: 2, text: "💉 体内无法产生足够胰岛素，依赖外源补充", matchId: "insulin_injection", type: "insulin_need" },
+        { id: 3, text: "🍚 常与肥胖、缺乏运动相关，早期可逆转", matchId: "lifestyle_core", type: "lifestyle" },
+        { id: 4, text: "📉 血糖居高不下，并发症风险增高", matchId: "hyperglycemia_harm", type: "danger" },
+        { id: 5, text: "🧠 口诀'五驾马车'核心策略", matchId: "five_horses_action", type: "five" }
+    ];
+
+    // 右侧卡片（匹配选项）
+    const rightItems = [
+        { id: 0, text: "💉 1型糖尿病：终身胰岛素注射治疗（缺素打针）", matchLeftId: "type1_treatment", pairKey: "type1_treatment" },
+        { id: 1, text: "🌿 2型糖尿病：改善胰岛素抵抗，饮食运动调养", matchLeftId: "type2_treatment", pairKey: "type2_treatment" },
+        { id: 2, text: "💊 外源胰岛素是1型“救命药”，也用于部分2型", matchLeftId: "insulin_injection", pairKey: "insulin_injection" },
+        { id: 3, text: "🏋️‍♀️ 生活方式干预：减重+运动+低糖饮食（调养根基）", matchLeftId: "lifestyle_core", pairKey: "lifestyle_core" },
+        { id: 4, text: "⚠️ 持续高血糖→心肾眼神经病变，控糖刻不容缓", matchLeftId: "hyperglycemia_harm", pairKey: "hyperglycemia_harm" },
+        { id: 5, text: "🚀 五驾马车：饮食、运动、药物、监测、健康教育", matchLeftId: "five_horses_action", pairKey: "five_horses_action" }
+    ];
+
+    // 构建左右匹配映射关系 (左侧用自定义matchId与右侧pairKey对应)
+    // 为了方便，左侧预先存储匹配key,右侧也存储匹配key
+    // 实际已经定义好了 matchId 与 pairKey 对应关系
+    
+    // 游戏状态
+    let leftCards = [];      // 存储左侧卡片对象，附加matched状态, originalId等
+    let rightCards = [];
+    let selectedLeftId = null;     // 当前选中的左侧卡片索引（left数组索引）
+    let currentScore = 0;
+    let totalPairs = leftItems.length;  // 一共6对
+    let matchMap = new Map();  // key: 左侧匹配标识 -> 右侧索引
+    
+    // DOM 元素
+    const leftContainer = document.getElementById('leftCardsContainer');
+    const rightContainer = document.getElementById('rightCardsContainer');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const matchTotalDisplay = document.getElementById('matchTotalDisplay');
+    const gameMessageDiv = document.getElementById('gameMessage');
+    const resetBtn = document.getElementById('resetGameBtn');
+    
+    // 初始化匹配Map (根据右侧pairKey建立索引映射)
+    function initMatchMap() {
+        matchMap.clear();
+        rightItems.forEach((item, idx) => {
+            matchMap.set(item.pairKey, idx);
+        });
+    }
+    
+    // 重置/初始化游戏
+    function initGame() {
+        // 构建左侧卡片数据 (拷贝 leftItems)
+        leftCards = leftItems.map((item, idx) => ({
+            ...item,
+            originalIndex: idx,
+            matched: false,
+            matchKey: item.matchId,
+            element: null
+        }));
+        
+        // 构建右侧卡片数据
+        rightCards = rightItems.map((item, idx) => ({
+            ...item,
+            originalIndex: idx,
+            matched: false,
+            pairKey: item.pairKey,
+            element: null
+        }));
+        
+        selectedLeftId = null;
+        currentScore = 0;
+        updateScoreUI();
+        clearSelectedHighlight();
+        renderCards();
+        updateMessage("✨ 新的一局！配对左右知识，牢记控糖口诀 ✨", "#2c5e4c");
+        // 检查胜利重置高亮
+        checkWin();
+    }
+    
+    // 更新得分UI
+    function updateScoreUI() {
+        scoreDisplay.innerText = currentScore;
+        matchTotalDisplay.innerText = ` / ${totalPairs} 对`;
+    }
+    
+    // 清除左侧所有高亮
+    function clearSelectedHighlight() {
+        // 清除所有卡片的高亮class
+        if (leftContainer) {
+            const leftCardsDivs = leftContainer.querySelectorAll('.card');
+            leftCardsDivs.forEach(card => {
+                card.classList.remove('selected');
+            });
+        }
+    }
+    
+    // 显示短暂消息
+    function updateMessage(msg, color = "#2b5e49") {
+        gameMessageDiv.innerHTML = `💬 ${msg}`;
+        gameMessageDiv.style.color = color;
+        setTimeout(() => {
+            if (gameMessageDiv.innerHTML.includes(msg)) {
+                // 保留消息但恢复默认色系
+                gameMessageDiv.style.color = "#2b5e49";
+            }
+        }, 1800);
+    }
+    
+    // 检查胜利并显示庆祝
+    function checkWin() {
+        if (currentScore === totalPairs) {
+            updateMessage("🎉 完美通关！🎉 血糖卫士就是你！口诀牢记: 五驾马车齐发力，科学控糖身体好！", "#d45a2b");
+            gameMessageDiv.style.background = "#fff0c8";
+            // 添加闪烁胜利特效
+            document.querySelector('.game-container')?.classList.add('win-glow');
+            setTimeout(() => {
+                document.querySelector('.game-container')?.classList.remove('win-glow');
+            }, 700);
+        } else {
+            gameMessageDiv.style.background = "#e9f0e6";
+        }
+    }
+    
+    // 尝试配对 (左侧索引, 右侧索引)
+    function attemptMatch(leftIdx, rightIdx) {
+        const leftCard = leftCards[leftIdx];
+        const rightCard = rightCards[rightIdx];
+        
+        // 任一已经配对过就不能再选
+        if (leftCard.matched || rightCard.matched) {
+            updateMessage("⛔ 这张卡片已经配对过了！不能重复配对~", "#c97e5a");
+            return false;
+        }
+        
+        // 检查匹配key是否一致
+        if (leftCard.matchKey === rightCard.pairKey) {
+            // 配对成功
+            leftCard.matched = true;
+            rightCard.matched = true;
+            currentScore++;
+            updateScoreUI();
+            // 重新渲染这两列更新样式
+            renderCards();
+            updateMessage(`✅ 配对成功！ “${leftCard.text}” ↔ “${rightCard.text}” 知识牢固！`, "#2a7f49");
+            // 清除选中的左侧索引
+            if (selectedLeftId !== null) {
+                selectedLeftId = null;
+                clearSelectedHighlight();
+            }
+            checkWin();
+            return true;
+        } else {
+            // 配对失败
+            updateMessage(`❌ 配对错误：“${leftCard.text}” 和 “${rightCard.text}” 不匹配，再试试看口诀！`, "#c0392b");
+            // 清除高亮并且取消选中
+            if (selectedLeftId !== null) {
+                selectedLeftId = null;
+                clearSelectedHighlight();
+            }
+            renderCards(); // 重绘以清除临时选中样式
+            return false;
+        }
+    }
+    
+    // 处理左侧卡片点击
+    function onLeftCardClick(index) {
+        const leftCard = leftCards[index];
+        if (leftCard.matched) {
+            updateMessage("🔒 这个知识点已经配对成功了！不能重复配对", "#b97f44");
+            return;
+        }
+        
+        // 如果有选中的左侧卡片且是同一张 => 取消选中
+        if (selectedLeftId === index) {
+            selectedLeftId = null;
+            clearSelectedHighlight();
+            updateMessage("已取消选中", "#6c8f72");
+            renderCards(); // 刷新高亮
+            return;
+        }
+        
+        // 否则选中新的左侧卡片
+        selectedLeftId = index;
+        // 清除所有高亮后高亮当前卡片
+        clearSelectedHighlight();
+        // 重新渲染来高亮选中的左侧卡片
+        renderCards();
+        updateMessage(`👉 已选中：“${leftCard.text}”，请点击右侧对应的选项完成配对`, "#2c5e4c");
+    }
+    
+    // 右侧卡片点击
+    function onRightCardClick(index) {
+        const rightCard = rightCards[index];
+        if (rightCard.matched) {
+            updateMessage("🔒 右侧知识点已完成配对，不能再选", "#b97f44");
+            return;
+        }
+        
+        // 如果没有选中的左侧卡片，提醒先选左侧
+        if (selectedLeftId === null) {
+            updateMessage("👈 请先点击左侧【临床表现/特点】卡片，再匹配右侧答案", "#d98f3c");
+            return;
+        }
+        
+        // 有选中的左侧，尝试配对
+        attemptMatch(selectedLeftId, index);
+    }
+    
+    // 渲染卡片（根据当前状态，高亮选中的左侧）
+    function renderCards() {
+        // 渲染左侧
+        leftContainer.innerHTML = '';
+        leftCards.forEach((card, idx) => {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = `card left-card`;
+            if (card.matched) cardDiv.classList.add('matched');
+            if (selectedLeftId === idx && !card.matched) cardDiv.classList.add('selected');
+            cardDiv.innerText = card.text;
+            cardDiv.addEventListener('click', (e) => {
+                e.stopPropagation();
+                onLeftCardClick(idx);
+            });
+            leftContainer.appendChild(cardDiv);
+            card.element = cardDiv;
+        });
+        
+        // 渲染右侧
+        rightContainer.innerHTML = '';
+        rightCards.forEach((card, idx) => {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = `card right-card`;
+            if (card.matched) cardDiv.classList.add('matched');
+            cardDiv.innerText = card.text;
+            cardDiv.addEventListener('click', (e) => {
+                e.stopPropagation();
+                onRightCardClick(idx);
+            });
+            rightContainer.appendChild(cardDiv);
+            card.element = cardDiv;
+        });
+    }
+    
+    // 重置游戏
+    function resetGame() {
+        initGame();
+        selectedLeftId = null;
+        clearSelectedHighlight();
+        updateMessage("🔄 游戏已重置，重新配对，温故知新！", "#2c5e4c");
+        // 移除额外特效样式
+        document.querySelector('.game-container')?.classList.remove('win-glow');
+    }
+    
+    // 附加鼠标提示美化
+    function bindEvents() {
+        resetBtn.addEventListener('click', resetGame);
+    }
+    
+    // 初始化全部
+    function startGame() {
+        initMatchMap();
+        initGame();
+        bindEvents();
+    }
+    
+    startGame();
+</script>
+</body>
+</html>
+```
